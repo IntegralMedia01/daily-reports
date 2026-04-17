@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuan's Daily Report - April 17th, 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep:    #050A0E;
+            --bg-panel:   #0A1520;
+            --bg-card:    #0D1E2E;
+            --fed-blue:   #1A3A6E;
+            --fed-light:  #2A5FC0;
+            --hud-green:  #00FF88;
+            --hud-cyan:   #00D4FF;
+            --hud-amber:  #FFB300;
+            --alert-red:  #FF2A2A;
+            --stripe-yel: #FFD700;
+            --text-main:  #C8E8FF;
+            --text-dim:   #5A8AAA;
+            --border-glow: rgba(0,212,255,0.4);
+            --scan-line:  rgba(0,212,255,0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Scanline overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                var(--scan-line) 0px,
+                var(--scan-line) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        /* ── HEADER ── */
+        .header {
+            position: relative;
+            background: var(--bg-panel);
+            border: 1px solid var(--fed-light);
+            border-top: 4px solid var(--hud-cyan);
+            padding: 36px 40px 28px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            animation: bootUp 0.8s ease-out;
+        }
+
+        @keyframes bootUp {
+            from { opacity: 0; clip-path: inset(100% 0 0 0); }
+            to   { opacity: 1; clip-path: inset(0% 0 0 0); }
+        }
+
+        /* Corner notch top-right */
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 60px 60px 0;
+            border-color: transparent var(--bg-deep) transparent transparent;
+        }
+
+        /* Warning stripe bar */
+        .header-stripe {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 6px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--stripe-yel) 0px, var(--stripe-yel) 16px,
+                var(--bg-deep)    16px, var(--bg-deep)    32px
+            );
+            opacity: 0.7;
+        }
+
+        .header-eyebrow {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            color: var(--hud-cyan);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 24px; height: 2px;
+            background: var(--hud-cyan);
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(1.8rem, 4vw, 3.2rem);
+            font-weight: 900;
+            color: #FFFFFF;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            line-height: 1;
+            margin-bottom: 14px;
+            text-shadow: 0 0 30px rgba(0,212,255,0.5);
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .header-meta-item {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-meta-item span {
+            color: var(--hud-amber);
+            font-weight: 600;
+        }
+
+        .header-emblem {
+            position: absolute;
+            right: 70px; top: 20px;
+            width: 70px; height: 70px;
+            opacity: 0.12;
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--hud-cyan);
+            display: flex; align-items: center; justify-content: center;
+            border: 3px solid var(--hud-cyan);
+            border-radius: 50%;
+        }
+
+        /* ── STATUS GRID ── */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 700px) { .status-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .status-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--fed-blue);
+            border-left: 3px solid var(--hud-cyan);
+            padding: 20px 18px;
+            position: relative;
+            animation: fadeSlide 0.5s ease-out backwards;
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+        }
+
+        .status-card:nth-child(1) { animation-delay: 0.1s; }
+        .status-card:nth-child(2) { animation-delay: 0.2s; border-left-color: var(--hud-green); }
+        .status-card:nth-child(3) { animation-delay: 0.3s; border-left-color: var(--hud-amber); }
+        .status-card:nth-child(4) { animation-delay: 0.4s; border-left-color: var(--alert-red); }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .status-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--hud-cyan);
+            line-height: 1;
+        }
+        .status-card:nth-child(2) .status-value { color: var(--hud-green); }
+        .status-card:nth-child(3) .status-value { color: var(--hud-amber); }
+        .status-card:nth-child(4) .status-value { color: var(--alert-red); }
+
+        /* ── SECTION ── */
+        .section {
+            background: var(--bg-panel);
+            border: 1px solid var(--fed-blue);
+            margin-bottom: 24px;
+            animation: fadeSlide 0.6s ease-out 0.3s backwards;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 28px;
+            border-bottom: 1px solid var(--fed-blue);
+            background: linear-gradient(90deg, rgba(26,58,110,0.6) 0%, transparent 100%);
+        }
+
+        .section-icon {
+            width: 10px; height: 10px;
+            background: var(--hud-cyan);
+            transform: rotate(45deg);
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--hud-cyan);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: var(--hud-cyan);
+            text-transform: uppercase;
+            flex: 1;
+        }
+
+        .section-hours {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--hud-amber);
+            padding: 4px 12px;
+            border: 1px solid var(--hud-amber);
+            letter-spacing: 0.1em;
+        }
+
+        .section-body { padding: 24px 28px; }
+
+        /* ── TASK CARD ── */
+        .task-card {
+            background: var(--bg-card);
+            border: 1px solid var(--fed-blue);
+            margin-bottom: 18px;
+            position: relative;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .task-card:last-child { margin-bottom: 0; }
+
+        .task-card:hover {
+            border-color: var(--hud-cyan);
+            box-shadow: 0 0 20px rgba(0,212,255,0.15), inset 0 0 20px rgba(0,212,255,0.03);
+        }
+
+        /* Left accent bar */
+        .task-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--hud-cyan), var(--fed-light));
+        }
+
+        .task-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 20px 14px 22px;
+        }
+
+        .task-name-group { flex: 1; min-width: 0; }
+
+        .task-project {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.25em;
+            color: var(--hud-cyan);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            opacity: 0.8;
+        }
+
+        .task-name {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            line-height: 1.3;
+            letter-spacing: 0.02em;
+        }
+
+        .task-hours-badge {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--hud-green);
+            text-shadow: 0 0 12px rgba(0,255,136,0.5);
+            white-space: nowrap;
+            padding-top: 4px;
+        }
+
+        .task-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 0 20px 14px 22px;
+        }
+
+        .badge {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            padding: 3px 10px;
+            border: 1px solid;
+            text-transform: uppercase;
+        }
+
+        .badge-id {
+            color: var(--hud-cyan);
+            border-color: var(--hud-cyan);
+            opacity: 0.7;
+        }
+
+        .badge-nonbillable {
+            color: var(--hud-amber);
+            border-color: var(--hud-amber);
+        }
+        .badge-billable {
+            color: var(--hud-green);
+            border-color: var(--hud-green);
+        }
+
+        .task-divider {
+            height: 1px;
+            background: linear-gradient(90deg, var(--fed-blue) 0%, transparent 100%);
+            margin: 0 22px;
+        }
+
+        .task-notes-area {
+            padding: 14px 22px 18px;
+        }
+
+        .task-notes-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .task-notes-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--fed-blue);
+        }
+
+        .task-notes {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            line-height: 1.75;
+        }
+
+        .task-notes ul { margin-left: 18px; }
+        .task-notes li { margin-bottom: 5px; }
+        .task-notes strong { color: var(--hud-amber); font-weight: 600; }
+        .task-notes a {
+            color: var(--hud-cyan);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0,212,255,0.3);
+        }
+        .task-notes a:hover { border-bottom-color: var(--hud-cyan); }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            color: var(--text-dim);
+            border: 1px dashed var(--fed-blue);
+            text-transform: uppercase;
+        }
+        .empty-state::before {
+            content: '— NO DATA —';
+            display: block;
+            color: var(--fed-light);
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            background: var(--bg-panel);
+            border: 1px solid var(--fed-blue);
+            border-bottom: 4px solid var(--hud-amber);
+            padding: 28px 32px;
+            animation: fadeSlide 0.6s ease-out 0.6s backwards;
+        }
+
+        .footer-header {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .footer-header::before, .footer-header::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--fed-blue);
+        }
+
+        .footer-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 24px;
+        }
+
+        .footer-stat { text-align: center; }
+
+        .footer-stat .value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--hud-amber);
+            text-shadow: 0 0 12px rgba(255,179,0,0.4);
+            margin-bottom: 4px;
+        }
+
+        .footer-stat .label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.62rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        /* ── CORNER DECORATIONS ── */
+        .corner-tl, .corner-br {
+            position: absolute;
+            width: 14px; height: 14px;
+            border-color: var(--hud-cyan);
+            border-style: solid;
+            opacity: 0.5;
+        }
+        .corner-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+        .corner-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+        /* Blinking cursor dot */
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+        .blink { animation: blink 1.2s infinite; }
+
+        /* Glow pulse on load */
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(0,212,255,0.2); }
+            50%       { box-shadow: 0 0 24px rgba(0,212,255,0.5); }
+        }
+        .header { animation: bootUp 0.8s ease-out, glowPulse 4s ease-in-out 0.8s infinite; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="corner-tl"></div>
+            <div class="corner-br"></div>
+            <div class="header-emblem">⬡</div>
+            <div class="header-eyebrow">
+                EARTH FEDERATION FORCES &nbsp;│&nbsp; DAILY SORTIE LOG
+            </div>
+            <h1>Tuan's Daily Report</h1>
+            <div class="header-meta">
+                <div class="header-meta-item">MISSION DATE <span>APRIL 17TH, 2026</span></div>
+                <div class="header-meta-item">PILOT ID <span>tuan@integralmedia.com.au</span></div>
+                <div class="header-meta-item">STATUS <span class="blink">■</span> <span>ACTIVE</span></div>
+            </div>
+            <div class="header-stripe"></div>
+        </div>
+
+        <!-- STATUS GRID -->
+        <div class="status-grid">
+            <div class="status-card">
+                <div class="status-label">Total Combat Hours</div>
+                <div class="status-value">3:00</div>
+            </div>
+            <div class="status-card">
+                <div class="status-label">Missions Complete</div>
+                <div class="status-value">1</div>
+            </div>
+            <div class="status-card">
+                <div class="status-label">Billable Hours</div>
+                <div class="status-value">0:00</div>
+            </div>
+            <div class="status-card">
+                <div class="status-label">Non-Billable Hrs</div>
+                <div class="status-value">3:00</div>
+            </div>
+        </div>
+
+        <!-- CLIENT WORK SECTION -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"></div>
+                <div class="section-title">Client Operations</div>
+                <div class="section-hours">3:00 HRS</div>
+            </div>
+            <div class="section-body">
+                <div class="task-card">
+                    <div class="task-top">
+                        <div class="task-name-group">
+                            <div class="task-project">Integral Media — SEO</div>
+                            <div class="task-name">SEO Learning &amp; Development</div>
+                        </div>
+                        <div class="task-hours-badge">3:00</div>
+                    </div>
+                    <div class="task-badges">
+                        <span class="badge badge-id">Ue-T1224</span>
+                        <span class="badge badge-nonbillable">Non Billable</span>
+                    </div>
+                    <div class="task-divider"></div>
+                    <div class="task-notes-area">
+                        <div class="task-notes-label">Mission Debrief</div>
+                        <div class="task-notes">
+                            <ul>
+                                <li><strong>Blog Topic:</strong> Applied blog topic research on Action OHS — found ideas for formatting the output sheet.
+                                    <ul>
+                                        <li>App Script approach</li>
+                                        <li>Directly paste on GG Sheet (may need more iteration &amp; manual edits)</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Cosh Living Location/Suburb Page:</strong> Created skill to build Location/Suburb pages for future deployments. Built verification skills to check page content fit and link navigation.</li>
+                                <li><strong>Content Optimisation:</strong> Replaced "choice option" on each pause/checkpoint with "chat" — choices now presented as options.</li>
+                                <li><strong>Keyword Research:</strong> Read guidelines and estimated cost to create verification agents.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERSONAL DEV SECTION -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon" style="background:var(--hud-green);box-shadow:0 0 8px var(--hud-green);"></div>
+                <div class="section-title" style="color:var(--hud-green);">Personal Search &amp; Development</div>
+                <div class="section-hours" style="color:var(--text-dim);border-color:var(--text-dim);">0:00 HRS</div>
+            </div>
+            <div class="section-body">
+                <div class="empty-state">
+                    No personal development sorties logged for this date
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <div class="footer-header">END OF DAY TACTICAL SUMMARY</div>
+            <div class="footer-stats">
+                <div class="footer-stat">
+                    <div class="value">3:00</div>
+                    <div class="label">Client Work</div>
+                </div>
+                <div class="footer-stat">
+                    <div class="value">0:00</div>
+                    <div class="label">Personal Dev</div>
+                </div>
+                <div class="footer-stat">
+                    <div class="value">1</div>
+                    <div class="label">Clients</div>
+                </div>
+                <div class="footer-stat">
+                    <div class="value">1</div>
+                    <div class="label">Total Missions</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
